@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blinchik Ultra 😄</title>
+
+<style>
+body{
+margin:0;
+text-align:center;
+font-family:Arial;
+padding-top:110px;
+background:#fff8dc;
+overflow:hidden;
+}
+
+h1{
+font-size:28px;
+padding:0 12px;
+}
+
+.wrap{
+position:relative;
+height:60vh;
+}
+
+button{
+padding:15px 30px;
+font-size:20px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+transition:.2s;
+}
+
+#yesBtn{background:#ffd43b;}
+#noBtn{
+position:absolute;
+left:50%;
+top:55%;
+transform:translate(-50%,-50%);
+background:#868e96;
+color:white;
+}
+
+#popup{
+position:fixed;
+top:80px;
+left:50%;
+transform:translateX(-50%) scale(.8);
+opacity:0;
+transition:.2s;
+font-size:42px;
+z-index:5;
+}
+
+#popup.show{
+opacity:1;
+transform:translateX(-50%) scale(1);
+}
+
+.loader{
+margin-top:40px;
+font-size:22px;
+}
+
+.pancake{
+font-size:60px;
+animation:flip 1s infinite;
+}
+
+@keyframes flip{
+0%{transform:rotate(0);}
+50%{transform:rotate(180deg);}
+100%{transform:rotate(360deg);}
+}
+
+.heart{
+position:absolute;
+top:-20px;
+font-size:22px;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+to{transform:translateY(110vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<h1>Ayaaaa menga blinchik qilib berasizmiiii 😄🥞</h1>
+
+<div id="popup">😛</div>
+
+<div class="wrap">
+<button id="yesBtn">Ha albatta 🥞</button>
+<button id="noBtn">Yo‘q ❌</button>
+</div>
+
+<script>
+
+const noBtn=document.getElementById("noBtn");
+const yesBtn=document.getElementById("yesBtn");
+const popup=document.getElementById("popup");
+
+let lock=false;
+let lastTouch=0;
+
+function vibrate(){
+if(navigator.vibrate){
+navigator.vibrate([100,40,100]);
+}
+}
+
+function showPopup(){
+popup.classList.add("show");
+setTimeout(()=>popup.classList.remove("show"),800);
+}
+
+function moveButton(){
+const x=Math.random()*(window.innerWidth-150);
+const y=Math.random()*(window.innerHeight-150);
+noBtn.style.left=x+"px";
+noBtn.style.top=y+"px";
+noBtn.style.transform="translate(0,0)";
+}
+
+function prank(e){
+
+if(e) e.preventDefault();
+if(e && e.type==="click" && (Date.now()-lastTouch)<700) return;
+
+if(lock) return;
+lock=true;
+setTimeout(()=>lock=false,200);
+
+showPopup();
+vibrate();
+moveButton();
+
+}
+
+noBtn.addEventListener("mouseenter",moveButton);
+noBtn.addEventListener("mouseover",moveButton);
+noBtn.addEventListener("touchstart",function(e){
+lastTouch=Date.now();
+prank(e);
+},{passive:false});
+noBtn.addEventListener("click",prank);
+
+function beep(){
+try{
+const ctx=new(window.AudioContext||window.webkitAudioContext)();
+const o=ctx.createOscillator();
+const g=ctx.createGain();
+o.type="square";
+o.frequency.value=600;
+g.gain.value=0.03;
+o.connect(g);
+g.connect(ctx.destination);
+o.start();
+setTimeout(()=>{o.stop();ctx.close();},150);
+}catch(e){}
+}
+
+yesBtn.onclick=function(){
+
+document.body.innerHTML=
+'<h1>Blinchik tayyorlanish jarayoni... 🥞</h1>\
+<div class="loader">\
+<div class="pancake">🥞</div>\
+<div id="timer">5</div>\
+</div>';
+
+let time=5;
+const timer=document.getElementById("timer");
+
+const interval=setInterval(()=>{
+time--;
+timer.innerHTML=time;
+beep();
+if(time===0){
+clearInterval(interval);
+document.body.innerHTML=
+"<h1>🥞 Blinchik tayyor! Yashasin! 😄</h1>";
+}
+},1000);
+
+}
+
+/* sariq yuraklar */
+
+function heart(){
+const h=document.createElement("div");
+h.className="heart";
+h.innerHTML="💛";
+h.style.left=Math.random()*window.innerWidth+"px";
+h.style.animationDuration=(2+Math.random()*2)+"s";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),5000);
+}
+setInterval(heart,200);
+
+setTimeout(moveButton,300);
+
+</script>
+
+</body>
+</html>
